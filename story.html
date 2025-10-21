@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faith’s Birthday Tale</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Parisienne&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff5f8, #f7eaff, #fffaf3);
+      color: #5b3758;
+      overflow-x: hidden;
+    }
+
+    nav {
+      background: rgba(255, 192, 203, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      transition: top 0.4s;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .logo {
+      font-family: 'Parisienne', cursive;
+      font-size: 1.8em;
+      color: #8a3a67;
+      font-weight: bold;
+    }
+
+    .menu-btn {
+      font-size: 1.6em;
+      color: #8a3a67;
+      cursor: pointer;
+      display: none;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    nav a {
+      color: #fff;
+      background: #8a3a67;
+      padding: 8px 15px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    nav a:hover {
+      background: #ffb6c1;
+      color: #8a3a67;
+    }
+
+    @media (max-width: 768px) {
+      .menu-btn {
+        display: block;
+      }
+
+      ul {
+        position: absolute;
+        top: 70px;
+        right: 0;
+        background: rgba(255, 192, 203, 0.95);
+        flex-direction: column;
+        width: 180px;
+        border-radius: 0 0 10px 10px;
+        display: none;
+        text-align: center;
+      }
+
+      ul.active {
+        display: flex;
+      }
+
+      nav a {
+        background: none;
+        color: #8a3a67;
+        padding: 12px 0;
+      }
+    }
+
+    main {
+      margin-top: 100px;
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    h1 {
+      font-family: 'Parisienne', cursive;
+      font-size: 3em;
+      color: #8a3a67;
+      margin-bottom: 20px;
+    }
+
+    .story {
+      font-size: 1.2em;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.8;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .rose {
+      margin-top: 40px;
+      width: 120px;
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .reveal-btn {
+      margin-top: 30px;
+      background: linear-gradient(90deg, #8a3a67, #ffb6c1);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 40px;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .reveal-btn:hover {
+      transform: scale(1.05);
+      background: linear-gradient(90deg, #ffb6c1, #8a3a67);
+    }
+
+    .reveal {
+      display: none;
+      margin-top: 30px;
+      font-size: 1.3em;
+      background: rgba(255, 192, 203, 0.85);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+
+    footer {
+      margin-top: 60px;
+      text-align: center;
+      color: #8a3a67;
+      padding: 20px 0;
+      font-size: 0.9em;
+    }
+
+    /* Floating petals */
+    .petal {
+      position: fixed;
+      top: -10px;
+      background: rgba(255, 182, 193, 0.8);
+      border-radius: 50%;
+      width: 10px;
+      height: 10px;
+      animation: fall linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(100vh) rotate(360deg); }
+    }
+  </style>
+</head>
+
+<body>
+  <nav id="navbar">
+    <div class="logo">By Finley Nyabuga</div>
+    <i class="fas fa-bars menu-btn" onclick="toggleMenu()"></i>
+    <ul id="nav-links">
+      <li><a href="index.html"><i class="fas fa-home"></i></a></li>
+      <li><a href="bycanva.html"><i class="fas fa-image"></i></a></li>
+      <li><a href="surprises.html"><i class="fas fa-gift"></i></a></li>
+      <li><a href="luck.html"><i class="fas fa-clover"></i></a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <h1>Faith’s Beautiful Tomorrow 🌸</h1>
+    <p class="story">
+      Faith, your name itself breathes strength — and your journey keeps painting new colors each year.  
+      You’ve grown through laughter, through quiet courage, and through every storm that tried to dim your smile.  
+      <br><br>
+      The road ahead isn’t waiting to test you — it’s waiting to crown you.  
+      Every sunrise is your stage now, every dream a promise that’s slowly coming true.  
+      <br><br>
+      Today isn’t just your birthday — it’s your reminder that life bends beautifully toward hearts like yours.
+    </p>
+
+    <img src="5.jpg" alt="Rose" class="rose">
+
+    <button class="reveal-btn" onclick="revealFuture()">💖 Reveal My Future</button>
+
+    <div class="reveal" id="future">
+      🌹 “Your journey will be victorious, Faith — each dream you’ve whispered will bloom into something beautiful.  
+      The world hasn’t even seen your brightest chapter yet.” ✨
+      <audio id="bg-music" src="https://cdn.pixabay.com/download/audio/2023/03/15/audio_57b6dbaeb8.mp3?filename=soft-piano-ambient-142971.mp3"></audio>
+    </div>
+  </main>
+
+  <footer>Made with love by <strong>Finley Nyabuga</strong> 🌷</footer>
+
+  <script>
+    // Hide navbar on scroll
+    let prevScroll = window.pageYOffset;
+    const navbar = document.getElementById("navbar");
+    window.onscroll = () => {
+      const currentScroll = window.pageYOffset;
+      navbar.style.top = prevScroll > currentScroll ? "0" : "-80px";
+      prevScroll = currentScroll;
+    };
+
+    // Menu toggle
+    function toggleMenu() {
+      document.getElementById('nav-links').classList.toggle('active');
+    }
+
+    // Reveal future section + music
+    function revealFuture() {
+      const section = document.getElementById("future");
+      const music = document.getElementById("bg-music");
+      section.style.display = "block";
+      music.play();
+
+      // Create falling petals
+      for (let i = 0; i < 12; i++) {
+        let petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.animationDuration = (5 + Math.random() * 5) + 's';
+        petal.style.width = petal.style.height = (5 + Math.random() * 10) + 'px';
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 10000);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 19th Birthday, Faith! 🎉</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #ffe4e1, #f0f8ff);
+            color: #4b0082;
+            overflow-x: hidden;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff69b4, #ffd700, #87cefa);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1.5s ease-out;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #loader h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4em;
+            color: white;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            animation: bounce 2s infinite;
+        }
+
+        #loader .fa-birthday-cake {
+            font-size: 3em;
+            color: #ffd700;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Navigation */
+        nav {
+            background: #ff69b4;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s, transform 0.3s;
+        }
+
+        nav a:hover {
+            color: #ffd700;
+            transform: scale(1.1);
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(to right, #ff1493, #ffd700);
+            text-align: center;
+            padding: 80px 20px;
+            position: relative;
+        }
+
+        header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4.5em;
+            color: white;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.4);
+            margin: 0;
+            animation: fadeInDown 1s ease-in;
+        }
+
+        header p {
+            font-size: 1.8em;
+            color: white;
+            margin-top: 15px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 15px;
+            height: 40px;
+            background: #ffd700;
+            opacity: 0.9;
+            animation: confetti-fall 7s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100%) rotate(0deg); }
+            100% { transform: translateY(120vh) rotate(720deg); }
+        }
+
+        /* Easter Eggs */
+        .easter-egg {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: transparent;
+            cursor: pointer;
+            color: #ff1493;
+            font-size: 2em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #egg1 { top: 15%; left: 5%; }
+        #egg2 { top: 60%; right: 10%; }
+        #egg3 { bottom: 20%; left: 25%; }
+
+        .egg-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 105, 180, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        .egg-message.show {
+            display: block;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: #4b0082;
+            color: white;
+            font-size: 1.1em;
+            border-top: 5px solid #ffd700;
+        }
+
+        footer i {
+            color: #ffd700;
+            margin-left: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 { font-size: 3em; }
+            header p { font-size: 1.4em; }
+            nav ul { flex-direction: column; gap: 15px; }
+            nav a { font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loader">
+        <h1>Faith's 19th Birthday Bash!</h1>
+        <i class="fas fa-birthday-cake"></i>
+    </div>
+
+    <div id="egg1" class="easter-egg" onclick="showEggMessage('egg-msg1')"><i class="fas fa-star"></i></div>
+    <div id="egg2" class="easter-egg" onclick="showEggMessage('egg-msg2')"><i class="fas fa-gift"></i></div>
+    <div id="egg3" class="easter-egg" onclick="showEggMessage('egg-msg3')"><i class="fas fa-heart"></i></div>
+
+    <div id="egg-msg1" class="egg-message">
+        <p><i class="fas fa-star"></i> You're a shining star, Faith! Keep dazzling us!</p>
+        <button onclick="hideEggMessage('egg-msg1')" style="background: #ffd700; color: #4b0082; padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer;">Close</button>
+    </div>
+    <div id="egg-msg2" class="egg-message">
+        <p><i class="fas fa-gift"></i> A gift of joy for you: May all your dreams come true!</p>
+        <button onclick="hideEggMessage('egg-msg2')" style="background: #ffd700; color: #4b0082; padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer;">Close</button>
+    </div>
+    <div id="egg-msg3" class="egg-message">
+        <p><i class="fas fa-heart"></i> Sending you all our love on your special day!</p>
+        <button onclick="hideEggMessage('egg-msg3')" style="background: #ffd700; color: #4b0082; padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer;">Close</button>
+    </div>
+
+    <header>
+        <h1>Happy 19th Birthday, Faith!</h1>
+        <p>A Vibrant Celebration Packed with Love, Surprises, and Epic Vibes! <i class="fas fa-party-horn"></i></p>
+        <div class="confetti"></div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="story.html"><i class="fas fa-book-open"></i> Your Story</a></li>
+            <li><a href="bycanva.html"><i class="fas fa-image"></i> #ByCanva Wishes</a></li>
+            <li><a href="surprises.html"><i class="fas fa-gift"></i> Surprises</a></li>
+            <li><a href="luck.html"><i class="fas fa-clover"></i> Luck Boxes</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="welcome">
+            <h2>Welcome to Your Birthday Adventure! <i class="fas fa-cake-candles"></i></h2>
+            <p style="text-align: center; font-size: 1.3em; max-width: 800px; margin: 0 auto;">
+                Faith, you're 19 and absolutely unstoppable! Dive into this website for stories, surprises, and hidden treasures. Click around to discover Easter eggs, reveal special messages, and celebrate YOU in style! 🎈
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2025 Faith's Epic 19th Birthday | Crafted with <i class="fas fa-heart"></i> and Sparkle
+    </footer>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 3000);
+        });
+
+        const confettiContainer = document.querySelector('.confetti');
+        const colors = ['#ff69b4', '#ffd700', '#87cefa', '#ff1493', '#ffb6c1'];
+        for (let i = 0; i < 150; i++) {
+            const piece = document.createElement('div');
+            piece.classList.add('confetti-piece');
+            piece.style.left = `${Math.random() * 100}%`;
+            piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDelay = `${Math.random() * 7}s`;
+            piece.style.width = `${Math.random() * 15 + 8}px`;
+            piece.style.height = `${Math.random() * 30 + 20}px`;
+            confettiContainer.appendChild(piece);
+        }
+
+        function showEggMessage(id) {
+            document.getElementById(id).classList.add('show');
+        }
+
+        function hideEggMessage(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+    </script>
+</body>
+</html>

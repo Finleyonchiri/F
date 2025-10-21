@@ -1,0 +1,195 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprises for Faith</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #ffe4e1, #f0f8ff);
+            color: #4b0082;
+        }
+
+        nav {
+            background: #ff69b4;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s, transform 0.3s;
+        }
+
+        nav a:hover {
+            color: #ffd700;
+            transform: scale(1.1);
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        h2 {
+            font-family: 'Dancing Script', cursive;
+            text-align: center;
+            color: #ff1493;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        p {
+            text-align: center;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+        }
+
+        .hidden-message {
+            display: none;
+            background: #ffb6c1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .reveal-btn {
+            background: #ff69b4;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px auto;
+        }
+
+        .reveal-btn:hover {
+            background: #ff1493;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            h2 { font-size: 2.5em; }
+            nav ul { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="story.html"><i class="fas fa-book-open"></i> Your Story</a></li>
+            <li><a href="bycanva.html"><i class="fas fa-image"></i> #ByCanva Wishes</a></li>
+            <li><a href="luck.html"><i class="fas fa-clover"></i> Luck Boxes</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section>
+            <h2>Surprises for You! <i class="fas fa-gift"></i></h2>
+            <p>Click these buttons to unwrap special messages crafted for your 19th birthday, Faith!</p>
+            <button class="reveal-btn" onclick="toggleMessage('surprise1')"><i class="fas fa-star"></i> Surprise Message 1</button>
+            <div id="surprise1" class="hidden-message">
+                <p><i class="fas fa-cake-candles"></i> You're 19 and fabulous! May your year be filled with sweet moments and epic adventures!</p>
+            </div>
+            <button class="reveal-btn" onclick="toggleMessage('surprise2')"><i class="fas fa-heart"></i> Surprise Message 2</button>
+            <div id="surprise2" class="hidden-message">
+                <p><i class="fas fa-heart"></i> Your smile lights up the world, Faith! Keep shining bright!</p>
+            </div>
+            <button class="reveal-btn" onclick="toggleMessage('surprise3')"><i class="fas fa-crown"></i> Ultimate Wish</button>
+            <div id="surprise3" class="hidden-message">
+                <p><i class="fas fa-crown"></i> At 19, you're a queen, Faith! Conquer the world with your grace and strength!</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function toggleMessage(id) {
+            const msg = document.getElementById(id);
+            msg.style.display = msg.style.display === 'block' ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>
